@@ -115,6 +115,31 @@ export const userTools: ToolSet = {
       }
     },
   },
+  searchPlatformDocs: {
+    description:
+      "Search StreamFlix help articles. Use this for questions about platform features, accounts, watchlists, movie requests, reports, and settings.",
+    inputSchema: chatPlatformDocsSchema,
+    execute: async ({ question }: { question: string }) => {
+      try {
+        const results = await searchDocsRag(question, 3);
+        return {
+          sources: results.map(({ title, slug, url, summary }) => ({
+            title,
+            slug,
+            url,
+            summary,
+          })),
+          articles: results.map(({ title, url, content }) => ({
+            title,
+            url,
+            content,
+          })),
+        };
+      } catch (err) {
+        return { sources: [], articles: [], ...toolFailure("searchPlatformDocs", err) };
+      }
+    },
+  },
   getTrendingMovies: {
     description:
       "Get trending or latest movies. Use this when the user asks about trending, new, popular, or latest movies.",
